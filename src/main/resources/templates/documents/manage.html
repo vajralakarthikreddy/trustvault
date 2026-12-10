@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${manage.document().fileName()})}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar(${manage.document().fileName()}, 'Manage access and read the audit trail')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+
+      <div class="tv-page-head">
+        <div>
+          <h2>Who can access this document</h2>
+          <p>Changes take effect on the very next request. Revoked links, ids and open tabs stop working at once.</p>
+        </div>
+        <div class="tv-actions">
+          <a th:if="${manage.relation().isOwner()}" class="tv-btn tv-btn--ghost" th:href="@{/d/{id}(id=${manage.document().id()})}">Open document</a>
+        </div>
+      </div>
+
+      <div class="tv-grid tv-grid--two">
+        <div>
+          <section class="tv-card">
+            <div class="tv-card-head">
+              <div>
+                <h2>People with access</h2>
+                <p th:text="${manage.grants().isEmpty()} ? 'Only the owner can open this document.' : (${manage.grants().size()} + ' active grant(s)')">grants</p>
+              </div>
+              <span class="tv-badge tv-badge--owner">Owner: full access</span>
+            </div>
+            <div class="tv-card-body tv-card-body--flush">
+              <div th:if="${manage.grants().isEmpty()}" class="tv-empty">
+                <strong>Private</strong>
+                Share it with a colleague using the form on the right.
+              </div>
+              <div th:unless="${manage.grants().isEmpty()}" class="tv-table-wrap">
+                <table class="tv-table">
+                  <thead>
+                  <tr>
+                    <th>Person</th>
+                    <th>Access</th>
+                    <th>Since</th>
+                    <th class="tv-right">Action</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr th:each="g : ${manage.grants()}">
+                    <td>
+                      <div th:text="${g.granteeName()}">Name</div>
+                      <div class="tv-muted" th:text="${g.granteeEmail()}">email</div>
+                    </td>
+                    <td>
+                      <span th:if="${g.level().name() == 'DOWNLOAD'}" class="tv-badge tv-badge--download">Can download</span>
+                      <span th:if="${g.level().name() == 'VIEW'}" class="tv-badge tv-badge--view">View only</span>
+                    </td>
+                    <td class="tv-nowrap" th:text="${@fmt.day(g.grantedAt())}">date</td>
+                    <td class="tv-right">
+                      <form class="tv-inline" method="post"
+                            th:action="@{/d/{id}/grants/{uid}/revoke(id=${manage.document().id()},uid=${g.granteeId()})}"
+                            th:data-confirm="'Revoke access for ' + ${g.granteeEmail()} + '? It stops working immediately.'">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="tv-btn tv-btn--danger tv-btn--sm">Revoke</button>
+                      </form>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="tv-card">
+            <div class="tv-card-head">
+              <div>
+                <h2>Document audit trail</h2>
+                <p>Every access attempt on this document, including refused ones. Read-only.</p>
+              </div>
+            </div>
+            <div class="tv-card-body tv-card-body--flush">
+              <div th:if="${trail.isEmpty()}" class="tv-empty"><strong>No events yet</strong></div>
+              <th:block th:unless="${trail.isEmpty()}">
+                <div th:replace="~{fragments/layout :: ledgerTable(${trail.items()}, false)}"></div>
+              </th:block>
+              <div th:replace="~{fragments/layout :: pager(${trail}, ${'/d/' + manage.document().id() + '/manage'}, '')}"></div>
+            </div>
+          </section>
+        </div>
+
+        <aside>
+          <section class="tv-card">
+            <div class="tv-card-head"><h2>Share</h2></div>
+            <div class="tv-card-body">
+              <form method="post" th:action="@{/d/{id}/share(id=${manage.document().id()})}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="tv-field">
+                  <label for="email">Colleague's email</label>
+                  <input id="email" name="email" type="email" class="tv-input" placeholder="name@company.com" required>
+                  <small>They need a TrustVault account.</small>
+                </div>
+                <div class="tv-field">
+                  <label for="level">Permission</label>
+                  <select id="level" name="level" class="tv-select">
+                    <option value="VIEW">View only (watermarked preview)</option>
+                    <option value="DOWNLOAD">Can download the original</option>
+                  </select>
+                  <small>Sharing again with the same person changes their permission.</small>
+                </div>
+                <button type="submit" class="tv-btn tv-btn--block">Share document</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="tv-card tv-danger-zone">
+            <div class="tv-card-head"><h2>Delete document</h2></div>
+            <div class="tv-card-body">
+              <p class="tv-muted">Removes the file and ends everyone's access. The audit trail is kept.</p>
+              <form method="post" th:action="@{/d/{id}/delete(id=${manage.document().id()})}"
+                    th:data-confirm="'Delete ' + ${manage.document().fileName()} + ' for everyone? This cannot be undone.'">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="tv-btn tv-btn--danger tv-btn--block">Delete permanently</button>
+              </form>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

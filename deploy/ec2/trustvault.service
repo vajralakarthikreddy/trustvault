@@ -1,0 +1,24 @@
+# /etc/systemd/system/trustvault.service
+# Secrets live in /etc/trustvault/trustvault.env (chmod 600, owned by root), never in this file.
+[Unit]
+Description=TrustVault secure document sharing
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=trustvault
+Group=trustvault
+WorkingDirectory=/opt/trustvault
+EnvironmentFile=/etc/trustvault/trustvault.env
+Environment=SPRING_PROFILES_ACTIVE=prod
+Environment=PORT=8080
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=75 -Djava.awt.headless=true -jar /opt/trustvault/trustvault.jar
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/trustvault /tmp
+
+[Install]
+WantedBy=multi-user.target

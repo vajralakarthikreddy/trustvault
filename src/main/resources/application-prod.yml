@@ -1,0 +1,18 @@
+# Production (Render / EC2 behind HTTPS). Every secret must come from the environment;
+# ProdSecretsGuard stops the app at startup if one is missing or weak.
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:}
+
+server:
+  # trust X-Forwarded-Proto/For from the platform's HTTPS proxy so cookies and redirects are https
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # __Host- prefix: browser only accepts it over HTTPS, with Path=/ and no Domain
+        name: __Host-tv_session
+        secure: true
+
+tv:
+  transactions: ${TV_TRANSACTIONS:true}

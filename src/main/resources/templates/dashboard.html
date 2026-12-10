@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Overview')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('Overview', 'Your vault at a glance')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+
+      <div class="tv-page-head">
+        <div>
+          <h2 th:text="'Welcome back, ' + ${me.displayName()}">Welcome back</h2>
+          <p>Documents are private until you share them. Every view, download and change is recorded.</p>
+        </div>
+        <div class="tv-actions">
+          <a class="tv-btn" th:href="@{/upload}">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            Upload document
+          </a>
+        </div>
+      </div>
+
+      <div th:if="${chain != null}" th:class="${chain.intact()} ? 'tv-integrity tv-integrity--ok' : 'tv-integrity tv-integrity--broken'">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>
+          <strong th:text="${chain.intact()} ? 'Audit ledger verified' : 'Audit ledger integrity problem'">Verified</strong>
+          <span th:if="${chain.intact()}" class="tv-num"
+                th:text="${chain.eventsChecked()} + ' events chained · head #' + ${chain.headSeq()} + ' · mac ' + ${@fmt.shortMac(chain.headMac())} + ' · checked ' + ${@fmt.time(chain.checkedAt())}">details</span>
+          <span th:unless="${chain.intact()}" th:text="'Broken at event #' + ${chain.brokenAtSeq()} + ': ' + ${chain.problem()}">problem</span>
+        </div>
+        <a class="tv-btn tv-btn--ghost tv-btn--sm tv-push" th:href="@{/admin/ledger}">Open ledger</a>
+      </div>
+
+      <section class="tv-grid tv-grid--kpi" aria-label="Summary">
+        <div class="tv-card tv-kpi">
+          <div class="tv-kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Documents you own</div>
+          <div class="tv-kpi-value" th:text="${overview.owned()}">0</div>
+          <div class="tv-kpi-note">Private until shared</div>
+        </div>
+        <div class="tv-card tv-kpi">
+          <div class="tv-kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.3.2 4 1.7 4.6 4.4"/></svg>Shared with you</div>
+          <div class="tv-kpi-value" th:text="${overview.sharedWithMe()}">0</div>
+          <div class="tv-kpi-note">Active grants to you</div>
+        </div>
+        <div class="tv-card tv-kpi">
+          <div class="tv-kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Access you've granted</div>
+          <div class="tv-kpi-value" th:text="${overview.activeGrantsGiven()}">0</div>
+          <div class="tv-kpi-note">Revocable at any time</div>
+        </div>
+        <div class="tv-card tv-kpi">
+          <div class="tv-kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Events this week</div>
+          <div class="tv-kpi-value" th:text="${overview.eventsThisWeek()}">0</div>
+          <div class="tv-kpi-note">On documents you own</div>
+        </div>
+      </section>
+
+      <section class="tv-card">
+        <div class="tv-card-head">
+          <div>
+            <h2>Recent activity</h2>
+            <p>On your documents, and your own actions</p>
+          </div>
+          <a class="tv-btn tv-btn--ghost tv-btn--sm" th:href="@{/activity}">View all</a>
+        </div>
+        <div class="tv-card-body tv-card-body--flush">
+          <div th:if="${recent.isEmpty()}" class="tv-empty">
+            <strong>No activity yet</strong>
+            Upload a document to get started.
+          </div>
+          <th:block th:unless="${recent.isEmpty()}">
+            <div th:replace="~{fragments/layout :: ledgerTable(${recent}, true)}"></div>
+          </th:block>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

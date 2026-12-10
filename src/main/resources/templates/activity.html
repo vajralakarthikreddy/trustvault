@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Activity')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('Activity', 'Audit trail for your documents and your account')}"></header>
+    <main class="tv-content">
+      <div class="tv-page-head">
+        <div>
+          <h2>Your audit trail</h2>
+          <p>Every upload, share, revoke, view, download and refused attempt on documents you own, plus your own sign-ins and actions. Entries can never be edited or deleted.</p>
+        </div>
+      </div>
+
+      <section class="tv-card">
+        <div class="tv-card-head">
+          <form class="tv-filter" method="get" th:action="@{/activity}">
+            <label for="action" class="tv-sr">Filter by action</label>
+            <select id="action" name="action" class="tv-select">
+              <option value="">All actions</option>
+              <option th:each="a : ${actions}" th:value="${a.name()}" th:text="${@fmt.action(a.name())}"
+                      th:selected="${a.name() == selectedAction}">Action</option>
+            </select>
+            <button type="submit" class="tv-btn tv-btn--ghost tv-btn--sm">Filter</button>
+          </form>
+          <span class="tv-muted tv-num" th:text="${events.total()} + ' events'">0 events</span>
+        </div>
+        <div class="tv-card-body tv-card-body--flush">
+          <div th:if="${events.isEmpty()}" class="tv-empty"><strong>No events</strong>Nothing matches this filter yet.</div>
+          <th:block th:unless="${events.isEmpty()}">
+            <div th:replace="~{fragments/layout :: ledgerTable(${events.items()}, true)}"></div>
+          </th:block>
+          <div th:replace="~{fragments/layout :: pager(${events}, '/activity', ${selectedAction})}"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

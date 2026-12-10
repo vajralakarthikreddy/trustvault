@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Upload')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('Upload', 'Add a confidential document')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+      <div th:if="${param.tooLarge}" class="tv-flash tv-flash--error" role="alert">That file is larger than 10 MB.</div>
+
+      <div class="tv-grid tv-grid--two">
+        <section class="tv-card">
+          <div class="tv-card-head">
+            <div>
+              <h2>Upload a document</h2>
+              <p>It will be private. Nobody else can open it until you share it.</p>
+            </div>
+          </div>
+          <div class="tv-card-body">
+            <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <label class="tv-dropzone" for="file">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                <strong>Choose a file</strong>
+                <span class="tv-muted">PDF, PNG, JPEG, TXT, MD or CSV · up to 10 MB</span>
+                <span class="tv-chosen" id="chosen">No file chosen</span>
+                <input id="file" name="file" type="file" required data-chosen="chosen"
+                       accept=".pdf,.png,.jpg,.jpeg,.txt,.md,.csv">
+              </label>
+              <div class="tv-gap-top">
+                <button type="submit" class="tv-btn">Upload privately</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <aside class="tv-card">
+          <div class="tv-card-head"><h2>What happens to your file</h2></div>
+          <div class="tv-card-body">
+            <p class="tv-section-title">Checked</p>
+            <p>The server reads the file's real type from its contents, not its name. HTML, SVG and executables are refused.</p>
+            <p class="tv-section-title tv-gap-top">Stored</p>
+            <p>Bytes are kept in the database, never on a public URL. A SHA-256 fingerprint is recorded.</p>
+            <p class="tv-section-title tv-gap-top">Recorded</p>
+            <p>The upload, and every later view, download, share and revoke, is written to the audit ledger.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

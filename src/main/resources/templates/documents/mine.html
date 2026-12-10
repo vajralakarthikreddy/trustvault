@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('My documents')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('My documents', 'Files you own')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+
+      <div class="tv-page-head">
+        <div>
+          <h2>Documents you own</h2>
+          <p>Only you can open these until you share them. You decide who can view and who can download.</p>
+        </div>
+        <div class="tv-actions"><a class="tv-btn" th:href="@{/upload}">Upload document</a></div>
+      </div>
+
+      <section class="tv-card">
+        <div th:if="${rows.isEmpty()}" class="tv-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          <strong>No documents yet</strong>
+          Upload a PDF, image or text file. It stays private until you share it.
+          <div><a class="tv-btn" th:href="@{/upload}">Upload your first document</a></div>
+        </div>
+
+        <div th:unless="${rows.isEmpty()}" class="tv-table-wrap">
+          <table class="tv-table">
+            <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th class="tv-right">Size</th>
+              <th>Access</th>
+              <th>Uploaded</th>
+              <th class="tv-right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+              <td>
+                <div class="tv-file">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+                  <a th:href="@{/d/{id}(id=${row.document().id()})}" th:text="${row.document().fileName()}">file.pdf</a>
+                </div>
+              </td>
+              <td th:text="${@fmt.kind(row.document().contentType())}">PDF</td>
+              <td class="tv-right tv-num" th:text="${@fmt.size(row.document().sizeBytes())}">1 KB</td>
+              <td>
+                <span th:if="${row.sharedWith() == 0}" class="tv-badge tv-badge--owner">Private</span>
+                <span th:if="${row.sharedWith() > 0}" class="tv-badge tv-badge--neutral"
+                      th:text="'Shared with ' + ${row.sharedWith()} + (${row.sharedWith() == 1} ? ' person' : ' people')">Shared</span>
+              </td>
+              <td class="tv-nowrap" th:text="${@fmt.day(row.document().createdAt())}">date</td>
+              <td class="tv-right">
+                <a class="tv-btn tv-btn--ghost tv-btn--sm" th:href="@{/d/{id}(id=${row.document().id()})}">Open</a>
+                <a class="tv-btn tv-btn--secondary tv-btn--sm" th:href="@{/d/{id}/manage(id=${row.document().id()})}">Manage access</a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

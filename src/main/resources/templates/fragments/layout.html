@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!--/* Shared page pieces. Every page is server-rendered; there is no client-side permission logic. */-->
+
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title th:text="${title} + ' · TrustVault'">TrustVault</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+
+<body>
+
+<aside th:fragment="sidebar(active)" class="tv-sidebar" aria-label="Main navigation">
+  <a class="tv-brand" th:href="@{/dashboard}">
+    <img th:src="@{/img/logo.svg}" alt="">
+    <div><strong>TrustVault</strong><span>Secure document sharing</span></div>
+  </a>
+
+  <nav class="tv-nav">
+    <a th:href="@{/dashboard}" th:classappend="${active == 'overview'} ? 'is-active'" th:aria-current="${active == 'overview'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Overview
+    </a>
+
+    <div class="tv-nav-label">Documents</div>
+    <a th:href="@{/documents}" th:classappend="${active == 'documents'} ? 'is-active'" th:aria-current="${active == 'documents'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+      My documents
+    </a>
+    <a th:href="@{/shared}" th:classappend="${active == 'shared'} ? 'is-active'" th:aria-current="${active == 'shared'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.3.2 4 1.7 4.6 4.4"/></svg>
+      Shared with me
+    </a>
+    <a th:href="@{/upload}" th:classappend="${active == 'upload'} ? 'is-active'" th:aria-current="${active == 'upload'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      Upload
+    </a>
+
+    <div class="tv-nav-label">Audit</div>
+    <a th:href="@{/activity}" th:classappend="${active == 'activity'} ? 'is-active'" th:aria-current="${active == 'activity'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      Activity
+    </a>
+    <a th:if="${me != null and me.admin()}" th:href="@{/admin/ledger}" th:classappend="${active == 'ledger'} ? 'is-active'" th:aria-current="${active == 'ledger'} ? 'page'">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      Ledger
+    </a>
+  </nav>
+
+  <div class="tv-sidebar-foot">
+    <strong>Private by default.</strong> Every access is checked on the server and written to a tamper-evident ledger.
+  </div>
+</aside>
+
+<header th:fragment="topbar(title, subtitle)" class="tv-topbar">
+  <div class="tv-topbar-title">
+    <button type="button" class="tv-btn tv-btn--ghost tv-btn--sm tv-menu-btn" data-sidebar-toggle aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div>
+      <h1 th:text="${title}">Title</h1>
+      <p th:if="${subtitle != null}" th:text="${subtitle}">Subtitle</p>
+    </div>
+  </div>
+  <div class="tv-user" th:if="${me != null}">
+    <div class="tv-user-meta">
+      <strong th:text="${me.displayName()}">Name</strong>
+      <span th:text="${me.email()}">email</span>
+    </div>
+    <span class="tv-badge" th:classappend="${me.admin()} ? 'tv-badge--admin' : 'tv-badge--neutral'" th:text="${me.roleLabel()}">Member</span>
+    <div class="tv-avatar" aria-hidden="true" th:text="${me.initials()}">AB</div>
+    <form th:action="@{/logout}" method="post" class="tv-inline">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="tv-btn tv-btn--ghost tv-btn--sm">Sign out</button>
+    </form>
+  </div>
+</header>
+
+<div th:fragment="flash" th:if="${flash != null}" th:class="'tv-flash tv-flash--' + ${flash.kind()}" role="status" th:text="${flash.message()}">Message</div>
+
+<div th:fragment="ledgerTable(events, showDocument)" class="tv-table-wrap">
+  <table class="tv-table">
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>Time</th>
+      <th>Who</th>
+      <th>Action</th>
+      <th th:if="${showDocument}">Document</th>
+      <th>Details</th>
+      <th>Result</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="e : ${events}">
+      <td class="tv-mono tv-muted" th:text="${e.seq()}">1</td>
+      <td class="tv-nowrap tv-num" th:text="${@fmt.time(e.at())}">time</td>
+      <td th:text="${e.actorEmail() != null ? e.actorEmail() : '-'}">who</td>
+      <td><span th:class="'tv-badge tv-badge--' + ${@fmt.tone(e.action())}" th:text="${@fmt.action(e.action())}">action</span></td>
+      <td th:if="${showDocument}">
+        <span th:if="${e.documentName() != null}" th:text="${e.documentName()}">name</span>
+        <span th:if="${e.documentName() == null and e.documentId() != null}" class="tv-mono tv-muted" th:text="${e.documentId()}">id</span>
+        <span th:if="${e.documentId() == null}" class="tv-muted">-</span>
+      </td>
+      <td class="tv-detail"><span th:if="${e.subjectEmail() != null}" th:text="'to ' + ${e.subjectEmail()}">to</span><span th:if="${e.detail() != null}" th:text="${e.detail()}">detail</span></td>
+      <td>
+        <span th:if="${e.denied()}" class="tv-badge tv-badge--deny">Denied</span>
+        <span th:unless="${e.denied()}" class="tv-badge tv-badge--allow">Allowed</span>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<div th:fragment="pager(events, base, action)" class="tv-pager" th:if="${events.totalPages() > 1}">
+  <span class="tv-num" th:text="'Page ' + ${events.page() + 1} + ' of ' + ${events.totalPages()} + ' · ' + ${events.total()} + ' events'">Page 1 of 2</span>
+  <div class="tv-actions">
+    <a th:if="${events.hasPrevious()}" class="tv-btn tv-btn--ghost tv-btn--sm" th:href="@{${base}(page=${events.page() - 1},action=${action})}">Newer</a>
+    <a th:if="${events.hasNext()}" class="tv-btn tv-btn--ghost tv-btn--sm" th:href="@{${base}(page=${events.page() + 1},action=${action})}">Older</a>
+  </div>
+</div>
+
+<script th:fragment="scripts" th:src="@{/js/app.js}" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Shared with me')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('Shared with me', 'Documents other people gave you access to')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+
+      <div class="tv-page-head">
+        <div>
+          <h2>Shared with you</h2>
+          <p>Access can be revoked by the owner at any moment. Revoked documents disappear from this list immediately.</p>
+        </div>
+      </div>
+
+      <section class="tv-card">
+        <div th:if="${rows.isEmpty()}" class="tv-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.3.2 4 1.7 4.6 4.4"/></svg>
+          <strong>Nothing shared with you yet</strong>
+          When someone shares a document with your email, it appears here.
+        </div>
+
+        <div th:unless="${rows.isEmpty()}" class="tv-table-wrap">
+          <table class="tv-table">
+            <thead>
+            <tr>
+              <th>Name</th>
+              <th>Owner</th>
+              <th>Your access</th>
+              <th class="tv-right">Size</th>
+              <th>Shared</th>
+              <th class="tv-right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+              <td>
+                <div class="tv-file">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+                  <a th:href="@{/d/{id}(id=${row.document().id()})}" th:text="${row.document().fileName()}">file.pdf</a>
+                </div>
+              </td>
+              <td>
+                <div th:text="${row.ownerName()}">Owner</div>
+                <div class="tv-muted" th:text="${row.ownerEmail()}">owner@example.com</div>
+              </td>
+              <td>
+                <span th:if="${row.level().name() == 'DOWNLOAD'}" class="tv-badge tv-badge--download">Can download</span>
+                <span th:if="${row.level().name() == 'VIEW'}" class="tv-badge tv-badge--view">View only</span>
+              </td>
+              <td class="tv-right tv-num" th:text="${@fmt.size(row.document().sizeBytes())}">1 KB</td>
+              <td class="tv-nowrap" th:text="${@fmt.day(row.sharedAt())}">date</td>
+              <td class="tv-right">
+                <a class="tv-btn tv-btn--ghost tv-btn--sm" th:href="@{/d/{id}(id=${row.document().id()})}">Open</a>
+                <a th:if="${row.level().name() == 'DOWNLOAD'}" class="tv-btn tv-btn--secondary tv-btn--sm"
+                   th:href="@{/d/{id}/download(id=${row.document().id()})}">Download</a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

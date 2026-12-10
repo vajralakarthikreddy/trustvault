@@ -1,0 +1,18 @@
+# Tests run against a real MongoDB started by Flapdoodle (downloaded on first run, no Docker).
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.12
+
+spring:
+  mongodb:
+    database: trustvault_test
+
+tv:
+  ledger-key: dGVzdC1vbmx5LWxlZGdlci1rZXktdGhhdC1pcy1sb25nLWVub3VnaA==
+  # Flapdoodle starts a standalone mongod, which has no transactions. Production (Atlas) runs with true.
+  transactions: false
+  admin-email: ""
+  admin-password: ""
+  throttle-max-failures: 5

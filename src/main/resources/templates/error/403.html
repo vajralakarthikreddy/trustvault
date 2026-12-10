@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Not allowed')}"></head>
+<body>
+<main class="tv-error">
+  <div>
+    <img th:src="@{/img/logo.svg}" alt="" width="44" height="44">
+    <div class="tv-error-code">403</div>
+    <h1>Not allowed</h1>
+    <p th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : 'You do not have permission to do that with this document.'">You do not have permission to do that with this document.</p>
+    <a class="tv-btn" th:href="@{/dashboard}">Back to your vault</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Request not accepted')}"></head>
+<body>
+<main class="tv-error">
+  <div>
+    <img th:src="@{/img/logo.svg}" alt="" width="44" height="44">
+    <div class="tv-error-code">Error</div>
+    <h1>Request not accepted</h1>
+    <p>That request could not be completed.</p>
+    <a class="tv-btn" th:href="@{/dashboard}">Back to your vault</a>
+  </div>
+</main>
+</body>
+</html>

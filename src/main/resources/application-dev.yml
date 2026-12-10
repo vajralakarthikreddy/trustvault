@@ -1,0 +1,14 @@
+# Local development. Point MONGODB_URI at a free Atlas cluster (recommended, transactions work)
+# or at a local MongoDB Community Server (then set TV_TRANSACTIONS=false).
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/trustvault_dev}
+  thymeleaf:
+    cache: false
+
+tv:
+  # DEV-ONLY default key so the app starts without setup. Production refuses to start without a real one.
+  ledger-key: ${TV_LEDGER_KEY:ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZHVjdGlvbi0wMDAwMDA=}
+  transactions: ${TV_TRANSACTIONS:false}
+  admin-email: ${TV_ADMIN_EMAIL:admin@trustvault.local}
+  admin-password: ${TV_ADMIN_PASSWORD:ChangeMe-Dev-Only-2026}

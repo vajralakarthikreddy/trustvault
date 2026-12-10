@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<main class="tv-auth">
+  <div class="tv-auth-card">
+    <div class="tv-auth-brand">
+      <img th:src="@{/img/logo.svg}" alt="">
+      <h1>Create your account</h1>
+      <p>Your documents stay private until you choose to share them.</p>
+    </div>
+
+    <div class="tv-card">
+      <div class="tv-card-body">
+        <ul th:if="${errors != null and !errors.isEmpty()}" class="tv-errors" role="alert">
+          <li th:each="message : ${errors}" th:text="${message}">Error</li>
+        </ul>
+
+        <form th:action="@{/signup}" method="post" novalidate>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <div class="tv-field">
+            <label for="displayName">Full name</label>
+            <input id="displayName" name="displayName" type="text" class="tv-input" autocomplete="name" maxlength="60" required
+                   th:value="${form.displayName}">
+          </div>
+          <div class="tv-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" class="tv-input" autocomplete="email" maxlength="254" required
+                   th:value="${form.email}">
+          </div>
+          <div class="tv-field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" class="tv-input" autocomplete="new-password" minlength="10" maxlength="128" required>
+            <small>At least 10 characters. A short sentence works well.</small>
+          </div>
+          <div class="tv-field">
+            <label for="confirmPassword">Repeat password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" class="tv-input" autocomplete="new-password" required>
+          </div>
+          <button type="submit" class="tv-btn tv-btn--block">Create account</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="tv-auth-foot">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+  </div>
+</main>
+</body>
+</html>

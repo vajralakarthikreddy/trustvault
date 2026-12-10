@@ -1,0 +1,6 @@
+# /etc/caddy/Caddyfile: Caddy obtains and renews the HTTPS certificate automatically.
+# Replace the host name with your domain (or a free DNS name pointing at the instance's Elastic IP).
+trustvault.example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8080
+}

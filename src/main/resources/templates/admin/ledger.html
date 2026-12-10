@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Ledger')}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar('Audit ledger', 'Every security event in the system · administrators only')}"></header>
+    <main class="tv-content">
+      <div th:class="${chain.intact()} ? 'tv-integrity tv-integrity--ok' : 'tv-integrity tv-integrity--broken'" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>
+          <strong th:text="${chain.intact()} ? 'Chain verified: no event has been altered, removed or reordered' : ('Chain broken at event #' + ${chain.brokenAtSeq()})">Verified</strong>
+          <span th:if="${chain.intact()}" class="tv-num"
+                th:text="${chain.eventsChecked()} + ' events · head #' + ${chain.headSeq()} + ' · mac ' + ${chain.headMac()} + ' · checked ' + ${@fmt.time(chain.checkedAt())}">details</span>
+          <span th:unless="${chain.intact()}" th:text="${chain.problem()}">problem</span>
+        </div>
+        <a class="tv-btn tv-btn--ghost tv-btn--sm tv-push" th:href="@{/admin/ledger}">Verify again</a>
+      </div>
+
+      <section class="tv-card">
+        <div class="tv-card-head">
+          <form class="tv-filter" method="get" th:action="@{/admin/ledger}">
+            <label for="action" class="tv-sr">Filter by action</label>
+            <select id="action" name="action" class="tv-select">
+              <option value="">All actions</option>
+              <option th:each="a : ${actions}" th:value="${a.name()}" th:text="${@fmt.action(a.name())}"
+                      th:selected="${a.name() == selectedAction}">Action</option>
+            </select>
+            <button type="submit" class="tv-btn tv-btn--ghost tv-btn--sm">Filter</button>
+          </form>
+          <span class="tv-muted tv-num" th:text="${events.total()} + ' events'">0 events</span>
+        </div>
+        <div class="tv-card-body tv-card-body--flush">
+          <div class="tv-table-wrap">
+            <table class="tv-table">
+              <thead>
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Who</th>
+                <th>Action</th>
+                <th>Document</th>
+                <th>Details</th>
+                <th>IP</th>
+                <th>Result</th>
+                <th>MAC</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="e : ${events.items()}">
+                <td class="tv-mono tv-muted" th:text="${e.seq()}">1</td>
+                <td class="tv-nowrap tv-num" th:text="${@fmt.time(e.at())}">time</td>
+                <td th:text="${e.actorEmail() != null ? e.actorEmail() : '-'}">who</td>
+                <td><span th:class="'tv-badge tv-badge--' + ${@fmt.tone(e.action())}" th:text="${@fmt.action(e.action())}">action</span></td>
+                <td>
+                  <span th:if="${e.documentName() != null}" th:text="${e.documentName()}">name</span>
+                  <span th:if="${e.documentName() == null and e.documentId() != null}" class="tv-mono tv-muted" th:text="${e.documentId()}">id</span>
+                  <span th:if="${e.documentId() == null}" class="tv-muted">-</span>
+                </td>
+                <td class="tv-detail"><span th:if="${e.subjectEmail() != null}" th:text="'to ' + ${e.subjectEmail()}">to</span><span th:if="${e.detail() != null}" th:text="${e.detail()}">detail</span></td>
+                <td class="tv-mono tv-muted" th:text="${e.ip() != null ? e.ip() : '-'}">ip</td>
+                <td>
+                  <span th:if="${e.denied()}" class="tv-badge tv-badge--deny">Denied</span>
+                  <span th:unless="${e.denied()}" class="tv-badge tv-badge--allow">Allowed</span>
+                </td>
+                <td class="tv-mono tv-muted" th:title="${e.mac()}" th:text="${@fmt.shortMac(e.mac())}">mac</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <div th:replace="~{fragments/layout :: pager(${events}, '/admin/ledger', ${selectedAction})}"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

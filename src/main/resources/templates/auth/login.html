@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<main class="tv-auth">
+  <div class="tv-auth-card">
+    <div class="tv-auth-brand">
+      <img th:src="@{/img/logo.svg}" alt="">
+      <h1>Sign in to TrustVault</h1>
+      <p>Share confidential files. Prove every access.</p>
+    </div>
+
+    <div class="tv-card">
+      <div class="tv-card-body">
+        <div th:if="${param.error}" class="tv-flash tv-flash--error" role="alert">Invalid email or password.</div>
+        <div th:if="${param.locked}" class="tv-flash tv-flash--error" role="alert">Too many failed attempts. Please wait 15 minutes and try again.</div>
+        <div th:if="${param.logout}" class="tv-flash tv-flash--ok" role="status">You have signed out.</div>
+        <div th:if="${param.registered}" class="tv-flash tv-flash--ok" role="status">Account created. Sign in to continue.</div>
+
+        <form th:action="@{/login}" method="post" novalidate>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <div class="tv-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" class="tv-input" autocomplete="username" required autofocus>
+          </div>
+          <div class="tv-field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" class="tv-input" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="tv-btn tv-btn--block">Sign in</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="tv-auth-foot">New to TrustVault? <a th:href="@{/signup}">Create an account</a></p>
+
+    <div class="tv-trust">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Server-side permissions</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Instant revocation</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Tamper-evident audit</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

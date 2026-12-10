@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${view.document().fileName()})}"></head>
+<body>
+<div class="tv-app">
+  <aside th:replace="~{fragments/layout :: sidebar(${nav})}"></aside>
+  <div class="tv-main">
+    <header th:replace="~{fragments/layout :: topbar(${view.document().fileName()}, 'Watermarked preview')}"></header>
+    <main class="tv-content">
+      <div th:replace="~{fragments/layout :: flash}"></div>
+
+      <div class="tv-grid tv-grid--two">
+        <section class="tv-card">
+          <div class="tv-card-head">
+            <div>
+              <h2>Preview</h2>
+              <p>Watermarked with your email and the time of viewing.</p>
+            </div>
+          </div>
+          <div class="tv-card-body">
+            <div th:if="${view.relation().isViewOnly()}" class="tv-ribbon" role="note">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              VIEW ONLY · Downloading the original is not permitted for your account
+            </div>
+
+            <div class="tv-preview">
+              <th:block th:if="${view.preview().hasImages()}">
+                <img th:each="image, status : ${view.preview().images()}" class="tv-page" draggable="false"
+                     th:src="${image}" th:alt="'Page ' + ${status.count}" alt="Page">
+              </th:block>
+              <pre th:if="${view.preview().isText()}" class="tv-text" th:text="${view.preview().text()}">text</pre>
+              <div th:if="${view.preview().kind().name() == 'UNAVAILABLE'}" class="tv-empty">
+                <strong>No preview available</strong>
+                <span th:text="${view.preview().note()}">reason</span>
+              </div>
+              <p th:if="${view.preview().note() != null and view.preview().kind().name() != 'UNAVAILABLE'}"
+                 class="tv-help" th:text="${view.preview().note()}">note</p>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <section class="tv-card">
+            <div class="tv-card-head"><h2>Details</h2></div>
+            <div class="tv-card-body">
+              <dl class="tv-meta">
+                <dt>Your access</dt>
+                <dd>
+                  <span th:class="${view.relation().name() == 'OWNER'} ? 'tv-badge tv-badge--owner' : (${view.relation().name() == 'GRANTEE_DOWNLOAD'} ? 'tv-badge tv-badge--download' : 'tv-badge tv-badge--view')"
+                        th:text="${view.relation().label()}">Owner</span>
+                </dd>
+                <dt>Owner</dt>
+                <dd th:text="${view.relation().isOwner()} ? 'You' : (${view.ownerName()} + ' (' + ${view.ownerEmail()} + ')')">Owner</dd>
+                <dt>Type</dt>
+                <dd th:text="${@fmt.kind(view.document().contentType())}">PDF</dd>
+                <dt>Size</dt>
+                <dd class="tv-num" th:text="${@fmt.size(view.document().sizeBytes())}">1 KB</dd>
+                <dt>Uploaded</dt>
+                <dd th:text="${@fmt.time(view.document().createdAt())}">date</dd>
+                <dt>SHA-256</dt>
+                <dd class="tv-mono" th:text="${view.document().sha256()}">hash</dd>
+                <dt>Document id</dt>
+                <dd class="tv-mono" th:text="${view.document().id()}">doc_…</dd>
+              </dl>
+
+              <div class="tv-stack tv-gap-top">
+                <a th:if="${view.relation().canDownload()}" class="tv-btn tv-btn--block"
+                   th:href="@{/d/{id}/download(id=${view.document().id()})}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+                  Download original
+                </a>
+                <a th:if="${view.relation().isOwner()}" class="tv-btn tv-btn--secondary tv-btn--block"
+                   th:href="@{/d/{id}/manage(id=${view.document().id()})}">Manage access &amp; audit trail</a>
+              </div>
+              <p class="tv-help">This visit has been recorded in the audit ledger.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
